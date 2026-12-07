@@ -7,7 +7,6 @@ data/
 
 public/*
 !public/orbit.svg
-!public/orbit-launcher.js
 !public/js/
 public/js/*
 !public/js/app.js

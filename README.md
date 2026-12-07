@@ -42,7 +42,7 @@ The Supabase secret key is used only by the Orbit server and bypasses Row Level 
 
 ## JavaScript pages and SVG launcher
 
-The public page routes (`index.html`, `games.html`, `movies.html`, `admin.html`, and `admin-login.html`) are small JavaScript loader shells. Their page documents are stored in `public/js/pages/` and written by JavaScript at runtime. `public/orbit.svg` is the launcher served by Orbit; the repository-root `orbit.svg` is the jsDelivr entry point. Both SVG launchers keep the browser on the launcher URL and show `https://srdf.onrender.com/` in a full-screen iframe. Orbit’s app, API, service worker, Scramjet assets, and Wisp WebSocket stay together on the Render origin inside that frame.
+The public page routes (`index.html`, `games.html`, `movies.html`, `admin.html`, and `admin-login.html`) are small JavaScript loader shells. Their page documents are stored in `public/js/pages/` and written by JavaScript at runtime. `public/orbit.svg` is the launcher served by Orbit; the repository-root `orbit.svg` is the jsDelivr entry point. Each SVG keeps the browser on the launcher URL and shows `https://srdf.onrender.com/` in a full-screen iframe. Orbit’s app, API, service worker, Scramjet assets, and Wisp WebSocket stay together on the Render origin inside that frame.
 
 A CDN link for this repository, after pushing the changes to `main`:
 
