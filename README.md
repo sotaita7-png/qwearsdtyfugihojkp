@@ -39,3 +39,4 @@ By default, Orbit stores its shared Wisp provider list in `data/wisp-servers.jso
 When Supabase is configured, the password-protected Orbit admin dashboard reads and updates the shared provider list in Supabase. On first connection, if Supabase has no providers but Orbit has a saved local list, Orbit seeds Supabase from that list. Users still choose their active provider in Orbit Settings, and that selection stays in their own browser. If the Supabase variables are not set, Orbit continues to use the local JSON file.
 
 The Supabase secret key is used only by the Orbit server and bypasses Row Level Security. Keep it in the server's environment or ignored `.env` file; never put it in browser code or commit it to source control. Do not send the secret key in chat.
+
