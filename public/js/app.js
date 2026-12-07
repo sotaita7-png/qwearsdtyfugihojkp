@@ -365,7 +365,13 @@ $("#fullscreenButton").addEventListener("click", () => activeTab?.element.reques
 addTabButton.addEventListener("click", () => { if (!controller) { showToast("The browser is still starting."); return; } createTab(); toolbarInput.focus(); });
 $("#gamesButton").addEventListener("click", () => openUrl(new URL("/games.html", location.href).href));
 $("#moviesButton").addEventListener("click", () => openUrl(new URL("/movies.html?v=2", location.href).href));
-$("#adminButton").addEventListener("click", () => openUrl(new URL("/admin.html", location.href).href));
+$("#adminButton").addEventListener("click", () => {
+  const adminUrl = new URL("/admin.html", location.href).href;
+  if (window.top !== window) {
+    try { window.top.location.assign(adminUrl); return; } catch {}
+  }
+  openUrl(adminUrl);
+});
 $("#homeButton").addEventListener("click", () => { browserView.hidden = true; homeView.hidden = false; addressInput.focus(); });
 $("#newTabButton").addEventListener("click", () => activeTab && closeTab(activeTab));
 

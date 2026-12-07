@@ -1,5 +1,4 @@
 
-<<<<<<< HEAD
 A small, self-hosted browser shell powered by Scramjet, with a Wisp WebSocket tunnel.
 
 The home screen includes standalone Games and Movies catalogs. Games use the Truffled library catalog; Movies includes movies, TV, and anime listings. Both pages are served locally by Orbit and open from the header buttons.
@@ -43,12 +42,10 @@ The Supabase secret key is used only by the Orbit server and bypasses Row Level 
 
 ## JavaScript pages and SVG launcher
 
-The public page routes (`index.html`, `games.html`, `movies.html`, `admin.html`, and `admin-login.html`) are small JavaScript loader shells. Their page documents are stored in `public/js/pages/` and written by JavaScript at runtime. `public/orbit.svg` is the launcher served by Orbit; the repository-root `orbit.svg` is the jsDelivr entry point. Both launchers open the deployed backend at `https://srdf.onrender.com/`, where the API, session cookies, Scramjet assets, service worker, and Wisp WebSocket share one origin.
+The public page routes (`index.html`, `games.html`, `movies.html`, `admin.html`, and `admin-login.html`) are small JavaScript loader shells. Their page documents are stored in `public/js/pages/` and written by JavaScript at runtime. `public/orbit.svg` is the launcher served by Orbit; the repository-root `orbit.svg` is the jsDelivr entry point. Both SVG launchers keep the browser on the launcher URL and show `https://srdf.onrender.com/` in a full-screen iframe. Orbit’s app, API, service worker, Scramjet assets, and Wisp WebSocket stay together on the Render origin inside that frame.
 
 A CDN link for this repository, after pushing the changes to `main`:
 
 ```text
 https://cdn.jsdelivr.net/gh/sotaita7-png/qwearsdtyfugihojkp@main/orbit.svg
 ```
-=======
->>>>>>> 76118cd6c416af35d8a9294c833c15150898b554

@@ -1,9 +1,14 @@
-// CDN entry point for Orbit. Keep the app on its backend origin so its API, cookies,
-// service worker, Scramjet assets, and Wisp WebSocket remain same-origin.
-const target = new URL("https://srdf.onrender.com/");
-const source = new URL(location.href);
-target.search = source.search;
-target.hash = source.hash;
+// Keep the public app inside the SVG wrapper. Its own browser context remains on
+// Render, so Orbit API requests and the Wisp WebSocket use the backend origin.
+const frame = document.getElementById("orbit-app");
 const status = document.getElementById("orbit-launch-status");
-if (status) status.textContent = "Opening Orbit… Render may take a moment to wake up.";
-location.replace(target.href);
+const overlay = document.getElementById("orbit-launch-overlay");
+if (frame && status) {
+  frame.addEventListener("load", () => { if (overlay) overlay.hidden = true; }, { once: true });
+  frame.addEventListener("error", () => {
+    status.textContent = "Orbit could not be loaded. Use the link below to open it directly.";
+  }, { once: true });
+  setTimeout(() => {
+    if (!overlay?.hidden) status.textContent = "Orbit is starting. Render may take a little while to wake up.";
+  }, 12000);
+}
