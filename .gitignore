@@ -5,7 +5,15 @@ data/
 .env.*
 !.env.example
 
-public/
+public/*
+!public/orbit.svg
+!public/orbit-launcher.js
+!public/js/
+public/js/*
+!public/js/app.js
+!public/js/pages/
+public/js/pages/*
+!public/js/pages/*.js
 supabase/
 work/
 README.md

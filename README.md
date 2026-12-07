@@ -40,3 +40,13 @@ When Supabase is configured, the password-protected Orbit admin dashboard reads 
 
 The Supabase secret key is used only by the Orbit server and bypasses Row Level Security. Keep it in the server's environment or ignored `.env` file; never put it in browser code or commit it to source control. Do not send the secret key in chat.
 
+
+## JavaScript pages and SVG launcher
+
+The public page routes (`index.html`, `games.html`, `movies.html`, `admin.html`, and `admin-login.html`) are small JavaScript loader shells. Their page documents are stored in `public/js/pages/` and written by JavaScript at runtime. `public/orbit.svg` is the launcher served by Orbit; the repository-root `orbit.svg` is the jsDelivr entry point. Both launchers open the deployed backend at `https://srdf.onrender.com/`, where the API, session cookies, Scramjet assets, service worker, and Wisp WebSocket share one origin.
+
+A CDN link for this repository, after pushing the changes to `main`:
+
+```text
+https://cdn.jsdelivr.net/gh/sotaita7-png/qwearsdtyfugihojkp@main/orbit.svg
+```
