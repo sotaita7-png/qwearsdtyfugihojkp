@@ -1,5 +1,5 @@
-# Orbit — Scramjet web proxy
 
+<<<<<<< HEAD
 A small, self-hosted browser shell powered by Scramjet, with a Wisp WebSocket tunnel.
 
 The home screen includes standalone Games and Movies catalogs. Games use the Truffled library catalog; Movies includes movies, TV, and anime listings. Both pages are served locally by Orbit and open from the header buttons.
@@ -50,3 +50,5 @@ A CDN link for this repository, after pushing the changes to `main`:
 ```text
 https://cdn.jsdelivr.net/gh/sotaita7-png/qwearsdtyfugihojkp@main/orbit.svg
 ```
+=======
+>>>>>>> 76118cd6c416af35d8a9294c833c15150898b554
