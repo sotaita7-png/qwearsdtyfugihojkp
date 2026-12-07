@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Games</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg0:#0d0f12;--bg1:#181c21;--bg2:#1c2026;--bg3:#252b33;
+  --surface:rgba(255,255,255,.08);--surface2:rgba(255,255,255,.14);
+  --bd:#4f5963;--bd2:#5a6370;
+  --tx:#f0f4f8;--tx2:#b8c4d0;--tx3:#7d8a98;
+  --ac:#9de5ff;--ac2:#70d4ff;--ok:#8aefb0;--err:#ff9595;
+  --radius-sm:8px;--radius-md:10px;--radius-full:9999px;
+  --ui:'Space Grotesk','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg0);color:var(--tx);font-family:var(--ui);font-size:14px;line-height:1.5}
+body{overflow-y:auto}
+button,input,select{font:inherit}
+::selection{background:rgba(141,217,255,.25);color:var(--tx)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:10px;border:2px solid var(--bg0)}
+::-webkit-scrollbar-thumb:hover{background:var(--bd)}
+
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg0) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.bar{max-width:1400px;margin:0 auto;padding:12px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ac);font-weight:600;font-size:14px;white-space:nowrap;border:1px solid var(--ac);padding:0 14px;border-radius:var(--radius-md);height:42px;margin-right:4px}
+.brand i{font-size:18px}
+.search{flex:1;min-width:200px;position:relative;display:flex;align-items:center}
+.search i{position:absolute;left:16px;color:var(--tx3);font-size:13px;pointer-events:none}
+#q{width:100%;height:44px;border-radius:var(--radius-full);border:1px solid transparent;background:rgba(13,15,18,.75);color:var(--tx);padding:0 16px 0 40px;outline:none;font-size:14px;transition:border-color .15s,background .15s}
+#q:focus{border-color:var(--ac);background:rgba(13,15,18,.9)}
+#q::placeholder{color:var(--tx3)}
+select{height:44px;border-radius:var(--radius-full);border:1px solid rgba(255,255,255,.18);background:rgba(20,24,30,.85);color:var(--tx);padding:0 16px;font-size:13px;font-weight:500;cursor:pointer;outline:none;transition:border-color .15s,background .15s}
+select:hover,select:focus{border-color:rgba(157,229,255,.45);background:rgba(20,24,30,.95)}
+select option{background:var(--bg1);color:var(--tx)}
+#count{color:var(--tx3);font-size:12px;white-space:nowrap;font-family:'JetBrains Mono','SF Mono',ui-monospace,monospace;padding:0 4px}
+
+[hidden]{display:none!important}
+main{max-width:1400px;margin:0 auto;padding:20px}
+.sec{display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:var(--tx2);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.sec i{color:var(--ac);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.card{background:var(--bg1);border:1px solid var(--bd);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s;position:relative}
+.card:hover{transform:translateY(-2px);border-color:var(--ac);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--bg2)}
+.card span{display:block;padding:8px 10px;font-size:13px;font-weight:500;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid var(--bd)}
+.card i.tag{position:absolute;top:8px;left:8px;font-style:normal;font-size:10px;font-weight:600;letter-spacing:.03em;background:rgba(13,15,18,.8);border:1px solid rgba(157,229,255,.35);padding:2px 8px;border-radius:var(--radius-full);color:var(--ac)}
+.card .fav{position:absolute;top:6px;right:8px;font-size:16px;line-height:1;color:#fff;opacity:0;text-shadow:0 1px 3px #000;cursor:pointer;transition:opacity .12s,transform .12s}
+.card .fav:hover{transform:scale(1.2)}
+.card:hover .fav,.card .fav.on{opacity:1}
+.card .fav.on{color:#f8dc75}
+#msg{color:var(--tx3);padding:60px 20px;text-align:center}
+#msg i{margin-right:8px;color:var(--ac)}
+.empty{grid-column:1/-1;color:var(--tx3);text-align:center;padding:40px 0}
+
+#viewer{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
+#viewer.open{display:flex}
+#vbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--bg0);border-bottom:1px solid var(--bd)}
+#vname{flex:1;font-weight:600;font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.vb{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;min-width:34px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid transparent;background:transparent;color:var(--tx2);font-size:13px;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.vb:hover{background:var(--surface);color:var(--tx)}
+.vb.back{border:1px solid var(--ac);color:var(--ac);border-radius:var(--radius-md);padding:0 14px;font-weight:600}
+.vb.back:hover{background:var(--ac);color:#0b1015}
+#vbox{flex:1;position:relative}
+#vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#vload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--tx3)}
+#vload i{margin-right:8px;color:var(--ac)}
+#note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);z-index:2}
+#note div{max-width:460px;padding:22px;background:var(--bg1);border:1px solid var(--bd);border-radius:12px;color:var(--tx);line-height:1.6}
+#note a,#note button{display:inline-block;margin:12px 8px 0 0;background:var(--ac);border:0;color:#0b1015;border-radius:var(--radius-full);padding:8px 16px;font-weight:600;cursor:pointer;text-decoration:none}
+#note button{background:transparent;border:1px solid var(--bd);color:var(--tx2)}
+@media (max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.vb span{display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><i class="fas fa-gamepad"></i><span>Games</span></div>
+<div class="search"><i class="fas fa-magnifying-glass"></i><input id="q" type="search" placeholder="Search games" autocomplete="off" spellcheck="false"></div>
+<select id="provider" aria-label="Game provider"><option value="orbit">Orbit</option><option value="gn_math">GN Math</option></select>
+<select id="filter"><option value="all">All</option><option value="fav">Favorites</option><option value="unity">Unity</option><option value="proxy">Proxy links</option><option value="threads">Uses threads</option></select>
+<select id="sort"><option value="name">A–Z</option><option value="id">Newest first</option><option value="old">Oldest first</option></select>
+<span id="count"></span>
+</div></header>
+<main>
+<div id="msg"><i class="fas fa-circle-notch fa-spin"></i>Loading games…</div>
+<div id="recentWrap" hidden><div class="sec"><i class="fas fa-clock-rotate-left"></i>Recent</div><div class="grid" id="recent"></div></div>
+<div class="sec" id="allSec" hidden><i class="fas fa-table-cells-large"></i>All games</div>
+<div class="grid" id="grid"></div>
+</main>
+<div id="viewer">
+  <div id="vbar">
+    <button class="vb back" id="vclose" title="Back to games (Esc)"><i class="fas fa-arrow-left"></i><span>Back</span></button>
+    <span id="vname"></span>
+    <button class="vb" id="vreload" title="Reload game"><i class="fas fa-rotate-right"></i><span>Reload</span></button>
+    <button class="vb" id="vblank" title="Open in about:blank tab"><i class="fas fa-up-right-from-square"></i><span>about:blank</span></button>
+    <button class="vb" id="vdl" title="Download as HTML"><i class="fas fa-download"></i><span>Download</span></button>
+    <button class="vb" id="vfull" title="Fullscreen"><i class="fas fa-expand"></i><span>Fullscreen</span></button>
+  </div>
+  <div id="vbox"></div>
+</div>
+<script>
+(function () {
+var SEED = JSON.parse(localStorage.getItem("orbit.games.state") || "{}");
+var THEME = null;
+function applyTheme(v) {
+  if (!v) return;
+  for (var k in v) { try { document.documentElement.style.setProperty(k, v[k]); } catch (e) {} }
+}
+applyTheme(THEME);
+window.addEventListener("message", function (e) { if (e.data && e.data.t === "arcTheme") applyTheme(e.data.vars); });
+
+var CDN = "https://cdn.jsdelivr.net";
+var LIB = CDN + "/gh/skidding-code/truffled-lib@main";
+var LIB2 = CDN + "/gh/skidding-code/truffled-lib@lib";
+var PLAY = CDN + "/gh/skidding-code/truffled-lib@coi3/index.xhtml";
+var zonesURL = LIB + "/zones.json";
+var coverURL = LIB + "/covers";
+var htmlURL = LIB + "/html";
+var VELLA_BIG_TOWER_URL = "https://vella.mom/units/r/games/tglsc/_cdn/assets/applications/content/big-tower-tiny-square/";
+var zones = [], cur = null;
+var $ = function (id) { return document.getElementById(id); };
+// favorites / recents / sort live in the parent (Arc) so they survive reloads
+function store(k, v) {
+  if (v === undefined) return SEED[k] === undefined ? null : SEED[k];
+  SEED[k] = v;
+  try { localStorage.setItem("orbit.games.state", JSON.stringify(SEED)); } catch (e) {}
+}
+function zoneURL(u) { return String(u).replace("{COVER_URL}", coverURL).replace("{HTML_URL}", htmlURL); }
+function threaded(z) { return !!(z.special && z.special.indexOf("threads") >= 0); }
+function isGnMath(z) { return String(z.key || "").indexOf("gn_math__") === 0; }
+function baseFor(url, html) {
+  var dir = url.slice(0, url.lastIndexOf("/") + 1);
+  var m = /<base\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(html);
+  if (!m) return dir;
+  var v = m[1] !== undefined ? m[1] : m[2] !== undefined ? m[2] : m[3];
+  try { return new URL(v, dir).href; } catch (e) { return dir; }
+}
+function withBase(html, url) {
+  var tag = '<base href="' + baseFor(url, html) + '">';
+  if (/<base\b[^>]*>/i.test(html)) return html.replace(/<base\b[^>]*>/i, tag);
+  if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, function (m) { return m + tag; });
+  if (/<html[^>]*>/i.test(html)) return html.replace(/<html[^>]*>/i, function (m) { return m + tag; });
+  return tag + html;
+}
+function getRetry(u, n) {
+  return fetch(u).then(function (r) {
+    if (r.ok || n <= 0 || (r.status !== 403 && r.status !== 429 && r.status < 500)) return r;
+    return new Promise(function (ok) { setTimeout(ok, 900 * (5 - n)); }).then(function () { return getRetry(u, n - 1); });
+  }, function (e) {
+    if (n <= 0) throw e;
+    return new Promise(function (ok) { setTimeout(ok, 900 * (5 - n)); }).then(function () { return getRetry(u, n - 1); });
+  });
+}
+function libGet(u) {
+  return getRetry(u, 2).then(function (r) {
+    if (r.ok || u.indexOf(LIB + "/") !== 0) return r;
+    return getRetry(LIB2 + u.slice(LIB.length), 3);
+  }, function (e) {
+    if (u.indexOf(LIB + "/") !== 0) throw e;
+    return getRetry(LIB2 + u.slice(LIB.length), 3);
+  });
+}
+function warmStatic(html, url) {
+  var base = baseFor(url, html), list = [], re = /<(?:script|link)\b[^>]*?\s(?:src|href)\s*=\s*["']?([^"'\s>]+)/gi, m;
+  while ((m = re.exec(html)) && list.length < 40) {
+    try {
+      var u = new URL(m[1], base).href;
+      if (u.indexOf(CDN + "/gh/") === 0 && !/\.(png|ico|jpe?g|gif|webp|svg)(\?|$)/i.test(u)) list.push(u);
+    } catch (e) {}
+  }
+  return Promise.all(list.map(function (u) { return getRetry(u, 4).then(function (r) { return r.arrayBuffer(); }).catch(function () {}); }));
+}
+function getHtml(z) {
+  var url = zoneURL(z.url);
+  return libGet(url).then(function (r) {
+    if (!r.ok) throw new Error(r.status + " " + url);
+    return r.text();
+  }).then(function (h) {
+    h = withBase(h, url);
+    return warmStatic(h, url).then(function () { return h; });
+  });
+}
+function card(z) {
+  var d = document.createElement("div");
+  d.className = "card";
+  var img = document.createElement("img");
+  img.loading = "lazy";
+  img.alt = "";
+  if (z.cover) img.src = zoneURL(z.cover);
+  var s = document.createElement("span");
+  s.textContent = z.name;
+  d.appendChild(img);
+  d.appendChild(s);
+  if (z.special && z.special.length) { var t = document.createElement("i"); t.className = "tag"; t.textContent = z.special[0]; d.appendChild(t); }
+  var f = document.createElement("b");
+  var favs = store("zfav") || [];
+  f.className = "fav" + (favs.indexOf(z.id) >= 0 ? " on" : "");
+  f.textContent = "★";
+  f.title = "Favorite";
+  f.onclick = function (e) {
+    e.stopPropagation();
+    var fv = (store("zfav") || []).slice();
+    var i = fv.indexOf(z.id);
+    if (i >= 0) fv.splice(i, 1); else fv.push(z.id);
+    store("zfav", fv);
+    f.classList.toggle("on", i < 0);
+  };
+  d.appendChild(f);
+  d.onclick = function () { openZone(z); };
+  return d;
+}
+function render() {
+  var q = $("q").value.trim().toLowerCase();
+  var fl = $("filter").value, so = $("sort").value, provider = $("provider").value;
+  var favs = store("zfav") || [];
+  var providerZones = zones.filter(function (z) { return provider === "gn_math" ? isGnMath(z) : !isGnMath(z); });
+  var list = providerZones.filter(function (z) {
+    if (fl === "fav" && favs.indexOf(z.id) < 0) return false;
+    if ((fl === "unity" || fl === "proxy" || fl === "threads") && !(z.special && z.special.indexOf(fl) >= 0)) return false;
+    if (!q) return true;
+    if (z.name.toLowerCase().indexOf(q) >= 0) return true;
+    return (z.altNames || []).some(function (a) { return String(a).toLowerCase().indexOf(q) >= 0; });
+  });
+  list.sort(so === "name" ? function (a, b) { return a.name.localeCompare(b.name); } : so === "id" ? function (a, b) { return b.id - a.id; } : function (a, b) { return a.id - b.id; });
+  var g = $("grid");
+  g.textContent = "";
+  var frag = document.createDocumentFragment();
+  list.forEach(function (z) { frag.appendChild(card(z)); });
+  if (!list.length) { var em = document.createElement("div"); em.className = "empty"; em.textContent = fl === "fav" ? "No favorites yet — tap the star on a game." : "No games found."; frag.appendChild(em); }
+  g.appendChild(frag);
+  $("count").textContent = list.length + " / " + providerZones.length;
+  var rec = (store("zrecent") || []).map(function (id) { return zones.find(function (z) { return z.id === id; }); }).filter(function (z) { return z && (provider === "gn_math" ? isGnMath(z) : !isGnMath(z)); });
+  $("recentWrap").hidden = !rec.length || !!q || fl !== "all";
+  $("allSec").hidden = $("recentWrap").hidden;
+  var r = $("recent");
+  r.textContent = "";
+  rec.slice(0, 8).forEach(function (z) { r.appendChild(card(z)); });
+}
+function writeInto(doc, html) { doc.open(); doc.write(html); doc.close(); }
+function gameFrame() {
+  var f = document.createElement("iframe");
+  f.allow = "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; pointer-lock";
+  f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-downloads allow-presentation allow-orientation-lock");
+  f.setAttribute("allowfullscreen", "");
+  return f;
+}
+function threadFrame(z) {
+  var f = document.createElement("iframe");
+  f.allow = "cross-origin-isolated; autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; pointer-lock";
+  f.setAttribute("allowfullscreen", "");
+  f.src = PLAY + "?g=" + z.id;
+  return f;
+}
+window.addEventListener("message", function (e) {
+  if (!e.data || e.data.tz !== "no-coi" || !cur || document.getElementById("note")) return;
+  var n = document.createElement("div");
+  n.id = "note";
+  n.innerHTML = "<div>This game needs SharedArrayBuffer, which this browser only allows when the game has the whole tab.<br><a target=\"_blank\" rel=\"noopener\">Open in a new tab</a><button>Keep it here</button></div>";
+  n.querySelector("a").href = PLAY + "?g=" + cur.id;
+  n.querySelector("button").onclick = function () { n.remove(); };
+  $("vbox").appendChild(n);
+});
+function openZone(z) {
+  if (/^https?:/i.test(z.url)) {
+    var externalRecent = (store("zrecent") || []).filter(function (id) { return id !== z.id; });
+    externalRecent.unshift(z.id);
+    store("zrecent", externalRecent.slice(0, 16));
+    parent.postMessage({ t: "orbit:proxy", url: z.url }, "*");
+    return;
+  }
+  cur = z;
+  var rec = (store("zrecent") || []).filter(function (id) { return id !== z.id; });
+  rec.unshift(z.id);
+  store("zrecent", rec.slice(0, 16));
+  $("vname").textContent = z.name;
+  var box = $("vbox");
+  box.innerHTML = '<div id="vload"><i class="fas fa-circle-notch fa-spin"></i>Loading ' + "game…</div>";
+  $("viewer").classList.add("open");
+  document.body.style.overflow = "hidden";
+  if (threaded(z)) {
+    box.textContent = "";
+    box.appendChild(threadFrame(z));
+    return;
+  }
+  var f = gameFrame();
+  box.appendChild(f);
+  getHtml(z).then(function (html) {
+    if (cur !== z) return;
+    var l = $("vload"); if (l) l.remove();
+    writeInto(f.contentDocument, html);
+    try { f.contentWindow.focus(); } catch (e) {}
+  }).catch(function (e) { box.textContent = "Failed to load: " + e.message; box.style.cssText = "display:flex;align-items:center;justify-content:center;color:var(--err)"; });
+}
+function closeZone() {
+  cur = null;
+  $("vbox").textContent = "";
+  $("vbox").style.cssText = "";
+  $("viewer").classList.remove("open");
+  document.body.style.overflow = "";
+}
+$("vclose").onclick = closeZone;
+$("vreload").onclick = function () { if (cur) openZone(cur); };
+$("vfull").onclick = function () { var f = $("vbox").querySelector("iframe"); if (f && f.requestFullscreen) f.requestFullscreen(); };
+$("vblank").onclick = function () {
+  if (!cur) return;
+  if (threaded(cur)) { window.open(PLAY + "?g=" + cur.id, "_blank"); return; }
+  var w = window.open("about:blank", "_blank");
+  if (!w) return alert("Popup blocked");
+  getHtml(cur).then(function (h) { writeInto(w.document, h); });
+};
+$("vdl").onclick = function () {
+  if (!cur) return;
+  var z = cur;
+  getHtml(z).then(function (h) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([h], { type: "text/html" }));
+    a.download = z.name + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+};
+var savedProvider = store("zprovider");
+if (savedProvider === "gn_math") $("provider").value = savedProvider;
+$("provider").onchange = function () { store("zprovider", $("provider").value); render(); };
+$("q").oninput = render;
+$("filter").onchange = render;
+$("sort").onchange = function () { store("zsort", $("sort").value); render(); };
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && cur && !document.fullscreenElement) closeZone(); });
+var savedSort = store("zsort");
+if (savedSort) $("sort").value = savedSort;
+libGet(zonesURL).then(function (r) { return r.json(); }).then(function (j) {
+  zones = j;
+  return fetch("/gn-games.json").then(function (r) {
+    if (!r.ok) throw new Error("GN Math catalog returned " + r.status);
+    return r.json();
+  }).then(function (games) {
+    games.forEach(function (z) { zones.push(z); });
+  }).catch(function (e) { console.warn("Could not load the additional GN Math games", e); });
+}).then(function () {
+  var bigTower = zones.find(function (z) { return z.key === "games__btts" || z.name.toLowerCase() === "big tower tiny square"; });
+  if (bigTower) {
+    bigTower.url = VELLA_BIG_TOWER_URL;
+    bigTower.special = ["proxy"];
+    bigTower.altNames = (bigTower.altNames || []).concat(["Big Tower Tiny Square Vella"]);
+  } else {
+    zones.push({ id: 1000000, name: "Big Tower Tiny Square", cover: CDN + "/gh/skidding-code/truffled-lib@l001/covers/62.webp", url: VELLA_BIG_TOWER_URL, key: "games__btts_vella", special: ["proxy"], altNames: ["Big Tower Tiny Square Vella"] });
+  }
+  $("msg").remove();
+  render();
+}).catch(function (e) { $("msg").innerHTML = '<i class="fas fa-triangle-exclamation" style="color:var(--err)"></i>Failed to load games: ' + String(e.message).replace(/</g, "&lt;"); });
+})();
+</script>
+</body>
+</html>

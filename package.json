@@ -1,0 +1,20 @@
+{
+  "name": "scramjet-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node --env-file-if-exists=.env --watch server.mjs"
+  },
+  "engines": { "node": ">=22.13.0" },
+  "dependencies": {
+    "@mercuryworkshop/scramjet": "2.1.0",
+    "@mercuryworkshop/scramjet-controller": "0.1.0",
+    "@mercuryworkshop/scramjet-utils": "0.1.0",
+    "@mercuryworkshop/libcurl-transport": "2.0.6",
+    "@mercuryworkshop/epoxy-transport": "3.0.2",
+    "@mercuryworkshop/wisp-js": "0.5.4",
+    "express": "^5.1.0"
+  }
+}

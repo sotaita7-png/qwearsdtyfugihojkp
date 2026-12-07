@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0b10">
+  <title>Orbit Admin Login</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    html,body{height:100%;margin:0}body{display:grid;place-items:center;padding:20px;overflow:auto}.gate{width:min(420px,100%);padding:28px;border:1px solid #30313b;border-radius:18px;background:#111219;box-shadow:0 24px 80px #0008}.gate-brand{display:flex;align-items:center;gap:9px;color:#f4f3f5;font-size:16px;font-weight:800;text-decoration:none}.gate-mark{color:#beff68;font-size:22px}.gate-kicker{margin-top:30px;color:#a1c76b;font:10px 'DM Mono',monospace;letter-spacing:1.8px}.gate h1{margin:8px 0 9px;font-size:28px;letter-spacing:-1.3px}.gate-copy{margin:0 0 21px;color:#9698a4;font-size:12px;line-height:1.6}.gate-field{display:grid;gap:7px;margin:13px 0}.gate-field label{color:#b9bbc5;font-size:11px;font-weight:700}.gate-field input{height:42px;width:100%;padding:0 12px;border:1px solid #333540;border-radius:9px;background:#191a22;color:#f4f3f5;font:13px Manrope,system-ui,sans-serif;outline:none}.gate-field input:focus{border-color:#99c85b;box-shadow:0 0 0 2px #beff6812}.gate-submit{width:100%;height:42px;margin-top:10px;border:0;border-radius:9px;background:#beff68;color:#15190e;font-size:12px;font-weight:800;cursor:pointer}.gate-submit:disabled{opacity:.55;cursor:wait}.gate-message{min-height:20px;margin-top:11px;color:#a0a2ae;font-size:11px;line-height:1.5}.gate-message.error{color:#ff9595}.gate-message.ok{color:#a9e878}.gate-foot{margin-top:20px;padding-top:15px;border-top:1px solid #292a33;color:#767884;font-size:10px;line-height:1.55}.gate-foot a{color:#a9d976}html[data-theme="light"] body{background:#f2f4f8}html[data-theme="light"] .gate{background:#fff;border-color:#dfe1e8;color:#252731}html[data-theme="light"] .gate-brand{color:#252731}html[data-theme="light"] .gate-field input{background:#f5f6f9;color:#252731;border-color:#dfe1e8}
+  </style>
+</head>
+<body>
+  <main class="gate">
+    <a class="gate-brand" href="/"><span class="gate-mark">◉</span>orbit</a>
+    <div class="gate-kicker">LOCAL CONTROL PANEL</div>
+    <h1 id="gateTitle">Admin login</h1>
+    <p id="gateCopy" class="gate-copy">Enter the admin password to open the Orbit dashboard.</p>
+    <form id="gateForm">
+      <div class="gate-field"><label for="password" id="passwordLabel">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <div class="gate-field" id="confirmWrap" hidden><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password"></div>
+      <button id="gateSubmit" class="gate-submit" type="submit">Unlock dashboard</button>
+    </form>
+    <div id="gateMessage" class="gate-message" role="status" aria-live="polite"></div>
+    <div class="gate-foot">First visit? Set a password of at least 12 characters. It is stored on this server as a salted hash. Remote admin access requires HTTPS; localhost is supported over HTTP. <a href="#" id="returnOrbit">Return to Orbit</a>.</div>
+  </main>
+  <script>
+  (function(){
+    var $=function(id){return document.getElementById(id)};
+    $("returnOrbit").addEventListener("click",function(e){e.preventDefault();if(parent!==window)parent.postMessage({t:"orbit:home"},"*");else location.href="/"});
+    var setup=false;
+    var form=$("gateForm"), pass=$("password"), confirm=$("confirmPassword"), message=$("gateMessage"), submit=$("gateSubmit");
+    function showError(text){message.textContent=text;message.className="gate-message error"}
+    fetch("/api/admin/session",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("Could not check admin status.");return r.json()}).then(function(state){
+      if(state.authenticated){location.replace("/admin.html");return}
+      setup=!state.configured;
+      if(setup){$("gateTitle").textContent="Set admin password";$("gateCopy").textContent="Create the password that protects this dashboard. You only need to do this once.";$("passwordLabel").textContent="New password";pass.autocomplete="new-password";$("confirmWrap").hidden=false;submit.textContent="Create password"}
+      pass.focus();
+    }).catch(function(e){showError(e.message)});
+    form.addEventListener("submit",async function(e){
+      e.preventDefault();message.textContent="";message.className="gate-message";
+      if(setup&&pass.value!==confirm.value){showError("The passwords do not match.");return}
+      if(setup&&pass.value.length<12){showError("Use at least 12 characters.");return}
+      submit.disabled=true;submit.textContent=setup?"Setting password…":"Checking password…";
+      try{
+        var response=await fetch(setup?"/api/admin/setup":"/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pass.value})});
+        var result=await response.json().catch(function(){return {}});
+        if(!response.ok)throw new Error(result.error||"Could not sign in.");
+        message.textContent="Password accepted. Opening dashboard…";message.className="gate-message ok";location.replace("/admin.html");
+      }catch(error){showError(error.message);submit.disabled=false;submit.textContent=setup?"Create password":"Unlock dashboard";pass.select()}
+    });
+  })();
+  </script>
+</body>
+</html>
